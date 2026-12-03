@@ -1,5 +1,5 @@
 // Arzttermin-Vorbereiter: Offline-Speicher. Bei Änderungen die Nummer erhöhen.
-const CACHE = 'arzt-v1';
+const CACHE = 'arzt-v2';
 const FILES = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
