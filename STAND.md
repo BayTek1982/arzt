@@ -16,18 +16,20 @@ Zuletzt bearbeitet: 03.12.2026
 - Daten nur im Speicher des Geräts (localStorage), Knopf „Alle Angaben löschen“
 - Keine Shorts und Reels (Wunsch von Tekin)
 
+- Repo BayTek1982/arzt angelegt (Tekin), alle Dateien hochgeladen (Zweig main)
+
 ## Offen / als Nächstes
-1. Tekin legt das Repo „arzt“ an und den DNS-Eintrag bei INWX
-2. Danach hochladen, GitHub Pages einschalten, HTTPS erzwingen
+1. GitHub Pages einschalten (Tekin, von hier aus gesperrt): Zweig main, Ordner /, eigene Domain arzt.kompassapps.de, HTTPS erzwingen
+2. Prüfen, ob https://arzt.kompassapps.de lädt, sich installieren lässt und drucken kann
 3. Übersetzungen ungeprüft: am besten von Muttersprachlern gegenlesen lassen (vor allem Arabisch und Ukrainisch)
 
 ## Warten auf Tekin
-- „erledigt“ nach Repo und DNS
+- GitHub Pages einschalten und kurz Bescheid geben
 
 ## Verbrauch bisher
 - 03.12.2026 · Konzept, Bau, Test, Artefakt, Webseiten-Dateien · Opus, hoch · geschätzt 10–15 % vom 5-Stunden-Fenster (nicht gemessen)
 
 ## Wo liegt was
-- App-Ordner: /home/user/arzt (Cloud-Sitzung)
+- Quelle: Repo https://github.com/BayTek1982/arzt (Cloud-Ordner ist nur vorübergehend)
 - Artefakt: https://claude.ai/artifact/8xHGHCo73NNezx9EfnWG2h
 - Geplante Adresse: https://arzt.kompassapps.de (Repo BayTek1982/arzt)
