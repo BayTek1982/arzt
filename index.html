@@ -1,0 +1,685 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arzttermin-Vorbereiter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Vor dem Arzttermin Schritt für Schritt Beschwerden, Medikamente, Allergien und Fragen notieren und als Zettel drucken – auf Wunsch zweisprachig.">
+<meta name="theme-color" content="#0b0f14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool, calm and clear, for people before a doctor visit
+   IDEA a patient's preparation card, filled step by step, printed on white paper
+   PICTURE the tappable body figure (front/back), later the finished paper card
+   COLOUR Kompass Dark: deep ink ground, one accent per step, red only for 112
+   TYPE JetBrains Mono headings + Inter text, Noto Sans Arabic for Arabic
+   LAYOUT phone: header, step, sticky nav; laptop: step list left, step right */
+:root{color-scheme:dark;--bg:#0b0f14;--panel:#121922;--panel2:#18212c;--line:#243140;--ink:#e8eef4;--mut:#93a1b0;--red:#ff4d4f;--c1:#ff7a6b;--c2:#5aa9ff;--c3:#f5bd45;--c4:#3fd99a;--c5:#ad92ff;--c6:#ff9f4a;--c7:#2fd3ea;--c8:#e8eef4;--chipbg:#1a2430;--onacc:#071017}
+:root[data-theme=light]{color-scheme:light;--bg:#eef2f6;--panel:#ffffff;--panel2:#f6f8fa;--line:#d5dde6;--ink:#0f1822;--mut:#566474;--red:#d92d2f;--c1:#d9483a;--c2:#1f6fd1;--c3:#a86f00;--c4:#11865a;--c5:#6c4ed6;--c6:#c25e00;--c7:#0a7f93;--c8:#0f1822;--chipbg:#eef2f6;--onacc:#ffffff}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){color-scheme:light;--bg:#eef2f6;--panel:#ffffff;--panel2:#f6f8fa;--line:#d5dde6;--ink:#0f1822;--mut:#566474;--red:#d92d2f;--c1:#d9483a;--c2:#1f6fd1;--c3:#a86f00;--c4:#11865a;--c5:#6c4ed6;--c6:#c25e00;--c7:#0a7f93;--c8:#0f1822;--chipbg:#eef2f6;--onacc:#ffffff}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;letter-spacing:-.02em;line-height:1.15}
+h1{font-size:clamp(24px,4vw,34px);margin:0}
+h2{font-size:clamp(22px,3.4vw,30px);margin:0 0 6px}
+h3{font-size:17px;margin:22px 0 10px}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.hd{display:flex;align-items:center;gap:10px;min-height:58px}
+.logo{display:flex;align-items:center;gap:10px;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:15px;cursor:pointer;background:none;border:0;padding:0;text-align:left}
+.logo svg{flex:none}
+.logo span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sp{flex:1}
+.sos{display:flex;align-items:center;gap:6px;background:var(--red);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:7px 13px;font-size:15px;white-space:nowrap}
+.theme{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;flex:none}
+.theme button{background:none;border:0;width:34px;height:34px;cursor:pointer;color:var(--mut);font-size:15px}
+.theme button[aria-pressed=true]{background:var(--panel2);color:var(--ink)}
+main{padding-block:20px 120px}
+.notice{border:1px solid color-mix(in srgb,var(--red) 55%,var(--line));background:color-mix(in srgb,var(--red) 9%,var(--panel));border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start}
+.notice p{margin:0 0 6px}
+.notice .big{font-weight:700;font-size:17px}
+.notice .ic{width:42px;height:42px;border-radius:12px;background:var(--red);color:#fff;display:grid;place-items:center;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:15px}
+.mut{color:var(--mut)}
+.small{font-size:14px}
+.intro{display:grid;gap:16px;margin:8px 0 18px}
+.intro p{margin:6px 0 0;max-width:62ch}
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.tile{position:relative;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:8px;min-height:150px;transition:transform .15s,border-color .15s}
+.tile:hover{transform:translateY(-2px);border-color:var(--acc)}
+.tile .ico{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--acc)}
+.tile .n{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--acc);font-weight:700}
+.tile .t{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:17px;line-height:1.2}
+.tile .d{font-size:14px;color:var(--mut);line-height:1.4}
+.tile .st{margin-top:auto;font-size:13px;font-weight:600;color:var(--mut)}
+.tile .st.ok{color:var(--c4)}
+.tile.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px}
+.tile.wide .grow{flex:1}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--c4);border-radius:9px;transition:width .3s}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px 16px;cursor:pointer;font-weight:600;min-height:46px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn:hover{border-color:var(--mut)}
+.btn.pri{background:var(--acc,var(--c4));border-color:transparent;color:var(--onacc)}
+.btn.ghost{background:none}
+.btn.danger{color:var(--red)}
+.btn:focus-visible,.chip:focus-visible,.tile:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc,var(--c2));outline-offset:2px}
+.layout{display:block}
+.side{display:none}
+.stepdots{display:flex;gap:6px;margin:4px 0 16px;flex-wrap:wrap}
+.stepdots button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;color:var(--mut)}
+.stepdots button.done{color:var(--c4);border-color:color-mix(in srgb,var(--c4) 50%,var(--line))}
+.stepdots button.cur{background:var(--acc);color:var(--onacc);border-color:transparent}
+.kicker{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;color:var(--acc)}
+.lead{color:var(--mut);margin:0 0 8px;max-width:60ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--chipbg);border-radius:999px;padding:9px 14px;cursor:pointer;min-height:42px;font-size:15px;line-height:1.2;text-align:left}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 22%,var(--panel));border-color:var(--acc);font-weight:600}
+.chip[aria-pressed=true]::before{content:"✓ ";color:var(--acc)}
+.chip.x::after{content:" ×";color:var(--mut)}
+label.f{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+input[type=text],input[type=date],textarea{width:100%;font-size:16px;border:1px solid var(--line);background:var(--panel2);border-radius:12px;padding:11px 13px}
+textarea{min-height:84px;resize:vertical}
+.check{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer;margin-top:12px}
+.check input{width:22px;height:22px;accent-color:var(--acc)}
+.bodywrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.figbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center}
+.figbox svg{width:100%;max-width:300px;height:auto;touch-action:manipulation}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:8px}
+.seg button{border:0;background:none;padding:9px 18px;cursor:pointer;font-weight:600;min-height:42px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--onacc)}
+.rg{fill:color-mix(in srgb,var(--ink) 9%,var(--panel2));stroke:var(--line);stroke-width:1.5;cursor:pointer;transition:fill .15s}
+.rg:hover{fill:color-mix(in srgb,var(--acc) 30%,var(--panel2))}
+.rg.on{fill:var(--acc);stroke:color-mix(in srgb,var(--acc) 60%,var(--ink))}
+.figlbl{font:600 12px Inter,sans-serif;fill:var(--mut)}
+.scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:10px}
+.scale button{height:52px;border-radius:10px;border:1px solid var(--line);cursor:pointer;font-family:"JetBrains Mono",monospace;font-weight:700;font-size:16px;background:var(--panel2);position:relative}
+.scale button.on{color:#071017;border-color:transparent}
+.scale button.cur{outline:3px solid var(--ink);outline-offset:1px}
+.bignum{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.bignum b{font-family:"JetBrains Mono",monospace;font-size:64px;line-height:1;color:var(--acc)}
+.bignum span{font-size:18px;font-weight:600}
+.scalelbl{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:6px}
+.list{display:grid;gap:8px;margin-top:12px}
+.item{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.item .grow{flex:1}
+.item small{display:block;color:var(--mut)}
+.del{border:0;background:none;color:var(--mut);cursor:pointer;font-size:20px;width:40px;height:40px;border-radius:10px;flex:none}
+.del:hover{color:var(--red);background:var(--chipbg)}
+.flag{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 12%,var(--panel));border-radius:14px;padding:12px 14px;margin:0 0 14px;display:flex;gap:12px;align-items:center}
+.flag a{flex:none}
+.flag p{margin:0;font-size:15px}
+details{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:4px 14px;background:var(--panel)}
+summary{cursor:pointer;font-weight:600;padding:10px 0}
+details ul{margin:0 0 12px;padding-left:20px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav .wrap{display:flex;gap:10px;padding-block:10px}
+.nav .btn{flex:1}
+.navd .wrap{display:flex;gap:10px;margin-top:24px;padding:0;max-width:none}
+.navd .btn{flex:1}
+.langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:8px}
+.paperwrap{margin-top:16px;overflow-x:auto}
+.paper{background:#fff;color:#111;border-radius:6px;padding:26px 24px;box-shadow:0 2px 0 rgba(0,0,0,.25);max-width:820px;font-size:14.5px;line-height:1.45}
+.paper h1{font-size:21px;margin:0 0 4px;color:#111}
+.paper .tr{color:#4a5560;font-weight:400}
+.paper .ar{font-family:"Noto Sans Arabic",Inter,sans-serif}
+.paper .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:4px 16px;border-top:2px solid #111;border-bottom:1px solid #bbb;padding:8px 0;margin:10px 0 4px}
+.paper .meta div{border-bottom:1px dotted #999;padding:2px 0 3px;min-height:24px}
+.paper .meta small{color:#555;margin-right:6px}
+.paper section{padding:9px 0;border-bottom:1px solid #ddd;break-inside:avoid}
+.paper h4{font:700 13px "JetBrains Mono",monospace;margin:0 0 5px;text-transform:none;color:#111}
+.paper ul{margin:0;padding-left:18px}
+.paper li{margin:2px 0}
+.paper .two{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.paper .minis{display:flex;gap:4px}
+.paper .minis svg{width:62px;height:auto}
+.paper .free{font-style:italic}
+.paper .boxes{display:inline-flex;gap:3px;vertical-align:middle;margin-right:8px}
+.paper .boxes i{width:16px;height:16px;border:1.5px solid #111;display:inline-block}
+.paper .boxes i.f{background:#111}
+.paper .foot{font-size:12px;color:#555;margin-top:10px}
+.paper .mini .rg{fill:#fff;stroke:#777;stroke-width:2}
+.paper .mini .rg.on{fill:#111;stroke:#111}
+#printArea{display:none}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;z-index:40;max-width:90vw}
+@media(min-width:560px){.bento{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px}
+.side{display:block;position:sticky;top:78px;align-self:start}
+.side button{display:flex;width:100%;align-items:center;gap:10px;border:0;background:none;border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;font-weight:600;color:var(--mut)}
+.side button:hover{background:var(--panel)}
+.side button.cur{background:var(--panel);color:var(--ink);box-shadow:inset 3px 0 0 var(--a)}
+.side button i{font-style:normal;font-family:"JetBrains Mono",monospace;font-size:13px;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--a) 18%,transparent);color:var(--a);flex:none}
+.side button.done i{background:var(--a);color:var(--onacc)}
+.stepdots{display:none}
+.bodywrap{grid-template-columns:minmax(0,320px) minmax(0,1fr);align-items:start}
+.bento{grid-template-columns:repeat(4,minmax(0,1fr))}
+.intro{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+main{padding-bottom:60px}
+}
+@media(max-width:420px){.logo span{display:none}.scale{gap:3px}.scale button{height:46px;font-size:14px}.paper{padding:18px 14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+@page{size:A4;margin:12mm}
+body{background:#fff!important}
+body>*:not(#printArea){display:none!important}
+#printArea{display:block!important}
+#printArea .paper{box-shadow:none;padding:0;max-width:none;border-radius:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap hd">
+    <button class="logo" data-act="home" aria-label="Zur Startseite">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="1" y="1" width="28" height="28" rx="8" fill="var(--c4)"/><path d="M15 8v14M8 15h14" stroke="#071017" stroke-width="3.4" stroke-linecap="round"/></svg>
+      <span>Arzttermin-Vorbereiter</span>
+    </button>
+    <div class="sp"></div>
+    <a class="sos" href="tel:112" aria-label="Notruf 112 anrufen">☎ Notruf 112</a>
+    <div class="theme" role="group" aria-label="Farbmodus">
+      <button data-theme-set="dark" title="Dunkel" aria-label="Dunkel">☾</button>
+      <button data-theme-set="light" title="Hell" aria-label="Hell">☀</button>
+      <button data-theme-set="auto" title="Automatisch" aria-label="Automatisch">◐</button>
+    </div>
+  </div>
+</header>
+<main class="wrap" id="app"></main>
+<div class="nav" id="nav" hidden><div class="wrap" id="navin"></div></div>
+<div id="printArea"></div>
+<script>
+{
+/* ---------- Übersetzungen: [id, Deutsch, Englisch, Türkisch, Arabisch, Ukrainisch] ---------- */
+const DATA = [
+ /* Körperstellen */
+ ['r_kopf','Kopf','Head','Baş','الرأس','Голова'],
+ ['r_hals','Hals, Rachen','Neck, throat','Boyun, boğaz','الرقبة والحلق','Шия, горло'],
+ ['r_nacken','Nacken','Back of the neck','Ense','مؤخرة العنق','Задня частина шиї'],
+ ['r_schulter_r','Schulter rechts','Right shoulder','Sağ omuz','الكتف الأيمن','Праве плече'],
+ ['r_schulter_l','Schulter links','Left shoulder','Sol omuz','الكتف الأيسر','Ліве плече'],
+ ['r_brust','Brust','Chest','Göğüs','الصدر','Грудна клітка'],
+ ['r_oberbauch','Oberbauch','Upper abdomen','Üst karın','أعلى البطن','Верхня частина живота'],
+ ['r_unterbauch','Unterbauch','Lower abdomen','Alt karın','أسفل البطن','Нижня частина живота'],
+ ['r_becken','Becken, Leiste','Pelvis, groin','Leğen, kasık','الحوض والأربية','Таз, пах'],
+ ['r_ruecken_oben','Oberer Rücken','Upper back','Üst sırt','أعلى الظهر','Верхня частина спини'],
+ ['r_ruecken_unten','Unterer Rücken','Lower back','Bel','أسفل الظهر','Поперек'],
+ ['r_gesaess','Gesäß','Buttocks','Kalça','الأرداف','Сідниці'],
+ ['r_arm_r','Arm rechts','Right arm','Sağ kol','الذراع الأيمن','Права рука'],
+ ['r_arm_l','Arm links','Left arm','Sol kol','الذراع الأيسر','Ліва рука'],
+ ['r_hand_r','Hand rechts','Right hand','Sağ el','اليد اليمنى','Права кисть'],
+ ['r_hand_l','Hand links','Left hand','Sol el','اليد اليسرى','Ліва кисть'],
+ ['r_bein_r','Bein rechts','Right leg','Sağ bacak','الساق اليمنى','Права нога'],
+ ['r_bein_l','Bein links','Left leg','Sol bacak','الساق اليسرى','Ліва нога'],
+ ['r_knie_r','Knie rechts','Right knee','Sağ diz','الركبة اليمنى','Праве коліно'],
+ ['r_knie_l','Knie links','Left knee','Sol diz','الركبة اليسرى','Ліве коліно'],
+ ['r_fuss_r','Fuß rechts','Right foot','Sağ ayak','القدم اليمنى','Права стопа'],
+ ['r_fuss_l','Fuß links','Left foot','Sol ayak','القدم اليسرى','Ліва стопа'],
+ /* Allgemeine Beschwerden */
+ ['g_fieber','Fieber','Fever','Ateş','حمى','Підвищена температура'],
+ ['g_husten','Husten','Cough','Öksürük','سعال','Кашель'],
+ ['g_schnupfen','Schnupfen','Runny nose','Burun akıntısı','سيلان الأنف','Нежить'],
+ ['g_atemnot','Atemnot','Shortness of breath','Nefes darlığı','ضيق في التنفس','Задишка'],
+ ['g_herzrasen','Herzrasen','Racing heart','Çarpıntı','تسارع ضربات القلب','Прискорене серцебиття'],
+ ['g_schwindel','Schwindel','Dizziness','Baş dönmesi','دوخة','Запаморочення'],
+ ['g_uebelkeit','Übelkeit','Nausea','Bulantı','غثيان','Нудота'],
+ ['g_erbrechen','Erbrechen','Vomiting','Kusma','قيء','Блювання'],
+ ['g_durchfall','Durchfall','Diarrhoea','İshal','إسهال','Діарея'],
+ ['g_verstopfung','Verstopfung','Constipation','Kabızlık','إمساك','Закреп'],
+ ['g_muedigkeit','Müdigkeit','Tiredness','Yorgunluk','تعب','Втома'],
+ ['g_schlaf','Schlafprobleme','Sleep problems','Uyku sorunları','مشاكل في النوم','Проблеми зі сном'],
+ ['g_appetit','Kein Appetit','Loss of appetite','İştahsızlık','فقدان الشهية','Немає апетиту'],
+ ['g_haut','Hautausschlag','Skin rash','Cilt döküntüsü','طفح جلدي','Висип на шкірі'],
+ ['g_juckreiz','Juckreiz','Itching','Kaşıntı','حكة','Свербіж'],
+ ['g_stimmung','Gedrückte Stimmung','Low mood','Moral bozukluğu','مزاج مكتئب','Пригнічений настрій'],
+ /* Wie fühlt es sich an */
+ ['f_stechend','stechend','stabbing','batıcı','واخز','колючий'],
+ ['f_drueckend','drückend','pressing','baskı şeklinde','ضاغط','тиснучий'],
+ ['f_brennend','brennend','burning','yanma şeklinde','حارق','пекучий'],
+ ['f_pochend','pochend','throbbing','zonklayıcı','نابض','пульсуючий'],
+ ['f_ziehend','ziehend','pulling','çekme şeklinde','شادّ','тягнучий'],
+ ['f_krampf','krampfartig','cramping','kramp şeklinde','تشنّجي','спазматичний'],
+ ['f_dumpf','dumpf','dull','künt','مكتوم','тупий'],
+ ['f_kribbeln','kribbelnd, taub','tingling, numb','karıncalanma, uyuşma','وخز وتنميل','поколювання, оніміння'],
+ /* Seit wann */
+ ['o_heute','seit heute','since today','bugünden beri','منذ اليوم','від сьогодні'],
+ ['o_gestern','seit gestern','since yesterday','dünden beri','منذ أمس','від учора'],
+ ['o_tage','seit ein paar Tagen','for a few days','birkaç gündür','منذ بضعة أيام','кілька днів'],
+ ['o_woche','seit etwa einer Woche','for about a week','yaklaşık bir haftadır','منذ أسبوع تقريباً','близько тижня'],
+ ['o_wochen','seit einigen Wochen','for several weeks','birkaç haftadır','منذ عدة أسابيع','кілька тижнів'],
+ ['o_monate','seit Monaten','for months','aylardır','منذ أشهر','кілька місяців'],
+ ['o_jahr','seit über einem Jahr','for more than a year','bir yıldan uzun süredir','منذ أكثر من سنة','понад рік'],
+ ['s_ploetzlich','begann plötzlich','started suddenly','aniden başladı','بدأ فجأة','почалося раптово'],
+ ['s_langsam','begann langsam','started gradually','yavaş yavaş başladı','بدأ تدريجياً','почалося поступово'],
+ ['c_schlimmer','wird schlimmer','getting worse','kötüleşiyor','يزداد سوءاً','погіршується'],
+ ['c_gleich','bleibt gleich','staying the same','aynı kalıyor','يبقى كما هو','без змін'],
+ ['c_besser','wird besser','getting better','iyileşiyor','يتحسن','покращується'],
+ ['c_wechselnd','kommt und geht','comes and goes','gelip gidiyor','يأتي ويذهب','то з’являється, то зникає'],
+ /* Besser / schlechter */
+ ['x_ruhe','Ruhe, Liegen','rest, lying down','dinlenme, uzanma','الراحة والاستلقاء','відпочинок, лежання'],
+ ['x_bewegung','Bewegung','movement','hareket','الحركة','рух'],
+ ['x_waerme','Wärme','heat','sıcak','الدفء','тепло'],
+ ['x_kaelte','Kälte','cold','soğuk','البرودة','холод'],
+ ['x_essen','Essen','eating','yemek yemek','الأكل','їжа'],
+ ['x_nuechtern','nüchtern (nichts gegessen)','empty stomach','aç karnına','على معدة فارغة','натщесерце'],
+ ['x_sitzen','langes Sitzen','sitting for a long time','uzun süre oturmak','الجلوس لفترة طويلة','тривале сидіння'],
+ ['x_treppen','Treppensteigen','climbing stairs','merdiven çıkmak','صعود الدرج','підйом сходами'],
+ ['x_husten','Husten, Niesen','coughing, sneezing','öksürme, hapşırma','السعال والعطس','кашель, чхання'],
+ ['x_stress','Stress','stress','stres','التوتر','стрес'],
+ ['x_schlaf','Schlaf','sleep','uyku','النوم','сон'],
+ ['x_schmerzmittel','Schmerzmittel','painkillers','ağrı kesici','مسكنات الألم','знеболювальні'],
+ ['x_nachts','nachts','at night','geceleri','في الليل','вночі'],
+ ['x_morgens','morgens','in the morning','sabahları','في الصباح','вранці'],
+ /* Einnahme */
+ ['t_morgens','morgens','morning','sabah','صباحاً','вранці'],
+ ['t_mittags','mittags','midday','öğle','ظهراً','вдень'],
+ ['t_abends','abends','evening','akşam','مساءً','увечері'],
+ ['t_nachts','zur Nacht','at bedtime','gece','قبل النوم','на ніч'],
+ ['t_bedarf','bei Bedarf','as needed','gerektiğinde','عند الحاجة','за потреби'],
+ /* Allergien */
+ ['a_penicillin','Penicillin','Penicillin','Penisilin','البنسلين','Пеніцилін'],
+ ['a_aspirin','ASS / Aspirin','Aspirin','Aspirin','الأسبرين','Аспірин'],
+ ['a_ibuprofen','Ibuprofen','Ibuprofen','İbuprofen','إيبوبروفين','Ібупрофен'],
+ ['a_kontrast','Kontrastmittel','Contrast agent','Kontrast madde','مادة التباين','Контрастна речовина'],
+ ['a_latex','Latex','Latex','Lateks','اللاتكس','Латекс'],
+ ['a_pflaster','Pflaster','Plasters','Yara bandı','اللاصق الطبي','Пластир'],
+ ['a_pollen','Pollen','Pollen','Polen','حبوب اللقاح','Пилок'],
+ ['a_nuesse','Nüsse','Nuts','Kabuklu yemişler','المكسرات','Горіхи'],
+ ['a_insekten','Insektenstiche','Insect stings','Böcek sokması','لسعات الحشرات','Укуси комах'],
+ /* Fragen */
+ ['q_ursache','Was könnte die Ursache sein?','What could be the cause?','Sebebi ne olabilir?','ما السبب المحتمل؟','Що може бути причиною?'],
+ ['q_untersuchung','Welche Untersuchungen sind nötig?','What tests are needed?','Hangi tetkikler gerekli?','ما الفحوصات اللازمة؟','Які обстеження потрібні?'],
+ ['q_dauer','Wie lange dauert es, bis es besser wird?','How long until it gets better?','İyileşmesi ne kadar sürer?','كم من الوقت حتى يتحسن؟','Скільки часу потрібно, щоб стало краще?'],
+ ['q_selbst','Was kann ich selbst tun?','What can I do myself?','Kendim ne yapabilirim?','ماذا يمكنني أن أفعل بنفسي؟','Що я можу зробити сам(а)?'],
+ ['q_nebenwirkung','Hat das Medikament Nebenwirkungen?','Does the medicine have side effects?','İlacın yan etkileri var mı?','هل للدواء آثار جانبية؟','Чи є в ліків побічні дії?'],
+ ['q_arbeit','Darf ich arbeiten oder Sport machen?','May I work or do sport?','Çalışabilir veya spor yapabilir miyim?','هل يمكنني العمل أو ممارسة الرياضة؟','Чи можна мені працювати або займатися спортом?'],
+ ['q_krank','Brauche ich eine Krankschreibung?','Do I need a sick note?','Rapor almam gerekiyor mu?','هل أحتاج إلى إجازة مرضية؟','Чи потрібен мені лікарняний?'],
+ ['q_wieder','Wann soll ich wiederkommen?','When should I come back?','Ne zaman tekrar gelmeliyim?','متى يجب أن أعود؟','Коли мені прийти знову?'],
+ ['q_notfall','Bei welchen Anzeichen muss ich sofort kommen?','Which signs mean I must come back at once?','Hangi belirtilerde hemen gelmeliyim?','ما العلامات التي تستوجب عودتي فوراً؟','За яких ознак треба негайно звернутися?'],
+ /* Zettel-Überschriften */
+ ['l_title','Vorbereitung auf meinen Arzttermin','Preparing for my doctor’s appointment','Doktor randevuma hazırlık','التحضير لموعدي عند الطبيب','Підготовка до візиту до лікаря'],
+ ['l_name','Name','Name','Ad Soyad','الاسم','Ім’я'],
+ ['l_born','Geburtsdatum','Date of birth','Doğum tarihi','تاريخ الميلاد','Дата народження'],
+ ['l_date','Termin am','Appointment on','Randevu tarihi','تاريخ الموعد','Дата візиту'],
+ ['l_doc','Praxis','Practice','Muayenehane','العيادة','Лікар / клініка'],
+ ['l_complaints','Meine Beschwerden','My symptoms','Şikayetlerim','أعراضي','Мої скарги'],
+ ['l_where','Wo?','Where?','Nerede?','أين؟','Де?'],
+ ['l_general','Allgemein','General','Genel','عام','Загальне'],
+ ['l_words','In meinen Worten','In my own words','Kendi sözlerimle','بكلماتي','Своїми словами'],
+ ['l_since','Seit wann?','Since when?','Ne zamandan beri?','منذ متى؟','Відколи?'],
+ ['l_strength','Stärke (1 = leicht, 10 = unerträglich)','Severity (1 = mild, 10 = unbearable)','Şiddet (1 = hafif, 10 = dayanılmaz)','الشدة (1 = خفيف، 10 = لا يُحتمل)','Сила (1 = слабко, 10 = нестерпно)'],
+ ['l_feel','So fühlt es sich an','What it feels like','Nasıl hissettiriyor','كيف أشعر به','Як відчувається'],
+ ['l_better','Besser durch','Better with','Şununla azalıyor','يتحسن مع','Краще від'],
+ ['l_worse','Schlechter durch','Worse with','Şununla artıyor','يسوء مع','Гірше від'],
+ ['l_meds','Medikamente, die ich nehme','Medicines I take','Kullandığım ilaçlar','الأدوية التي أتناولها','Ліки, які я приймаю'],
+ ['l_nomeds','Ich nehme keine Medikamente.','I do not take any medicines.','İlaç kullanmıyorum.','لا أتناول أي أدوية.','Я не приймаю ліків.'],
+ ['l_allergies','Allergien und Unverträglichkeiten','Allergies and intolerances','Alerjiler ve intoleranslar','الحساسية وعدم التحمل','Алергії та непереносимість'],
+ ['l_noall','Keine bekannten Allergien.','No known allergies.','Bilinen alerjim yok.','لا توجد حساسية معروفة.','Відомих алергій немає.'],
+ ['l_questions','Meine Fragen an Sie','My questions for you','Size sorularım','أسئلتي لكم','Мої запитання до вас'],
+ ['l_none','keine Angabe','not stated','belirtilmedi','غير محدد','не вказано'],
+ ['l_foot','Selbst ausgefüllt. Keine Diagnose. Eigene Texte stehen so da, wie ich sie geschrieben habe.','Filled in by the patient. Not a diagnosis. Free text is shown as written.','Hasta tarafından doldurulmuştur. Teşhis değildir. Serbest metinler yazıldığı gibidir.','عبّأه المريض بنفسه. ليس تشخيصاً. النصوص الحرة كما كتبها.','Заповнено пацієнтом. Це не діагноз. Власні записи подано так, як написано.']
+];
+const D = {}; DATA.forEach(r => D[r[0]] = {de:r[1],en:r[2],tr:r[3],ar:r[4],uk:r[5]});
+const ids = p => DATA.filter(r => r[0].startsWith(p)).map(r => r[0]);
+const LANGS = [['none','Nur Deutsch'],['tr','Deutsch + Türkçe'],['ar','Deutsch + العربية'],['uk','Deutsch + Українська'],['en','Deutsch + English']];
+
+/* ---------- Schritte ---------- */
+const ICO = {
+ body:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="4.5" r="2.5"/><path d="M5 9h14M12 9v6m0 0-3 6m3-6 3 6"/></svg>',
+ time:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ scale:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V14M9 20V10M14 20V7M19 20V4"/></svg>',
+ swap:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 4v14m0 0-3-3m3 3 3-3M17 20V6m0 0-3 3m3-3 3 3"/></svg>',
+ pill:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="8.5" width="18" height="7" rx="3.5" transform="rotate(-40 12 12)"/><path d="m9.5 9 5 6"/></svg>',
+ warn:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4m0 3v.5"/></svg>',
+ ask:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4V5z"/><path d="M10 9a2 2 0 1 1 2.5 2c-.4.2-.5.5-.5 1"/></svg>',
+ paper:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7M9 7h3"/></svg>'
+};
+const STEPS = [
+ {id:'body',t:'Beschwerden',d:'Wo tut es weh? Was fehlt dir?',c:'--c1',i:'body'},
+ {id:'time',t:'Seit wann?',d:'Beginn und Verlauf',c:'--c2',i:'time'},
+ {id:'scale',t:'Wie stark?',d:'Skala von 1 bis 10',c:'--c3',i:'scale'},
+ {id:'factors',t:'Besser oder schlechter',d:'Was hilft, was stört?',c:'--c4',i:'swap'},
+ {id:'meds',t:'Medikamente',d:'Was nimmst du gerade?',c:'--c5',i:'pill'},
+ {id:'allergy',t:'Allergien',d:'Was verträgst du nicht?',c:'--c6',i:'warn'},
+ {id:'questions',t:'Meine Fragen',d:'Was willst du wissen?',c:'--c7',i:'ask'},
+ {id:'paper',t:'Zettel',d:'Ansehen, Sprache wählen, drucken',c:'--c8',i:'paper'}
+];
+
+/* ---------- Zustand (nur lokal) ---------- */
+const KEY = 'arzt-vorbereiter-v1';
+const fresh = () => ({regions:[],general:[],words:'',onset:'',onsetDate:'',start:'',course:'',strength:0,feel:[],better:[],worse:[],betterText:'',worseText:'',meds:[],noMeds:false,allergies:[],noAllergy:false,allergyText:'',questions:[],name:'',born:'',date:'',doc:'',lang:'none',view:'home'});
+let S = fresh();
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(fresh(), JSON.parse(raw)); } catch(e) {}
+let figSide = 'front';
+let draftTimes = [];
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const de = id => D[id] ? D[id].de : id;
+const $ = s => document.querySelector(s);
+
+function done(id){
+ switch(id){
+  case 'body': return S.regions.length || S.general.length || S.words.trim();
+  case 'time': return S.onset || S.onsetDate || S.course;
+  case 'scale': return S.strength > 0;
+  case 'factors': return S.better.length || S.worse.length || S.betterText.trim() || S.worseText.trim();
+  case 'meds': return S.meds.length || S.noMeds;
+  case 'allergy': return S.allergies.length || S.noAllergy || S.allergyText.trim();
+  case 'questions': return S.questions.length;
+  default: return false;
+ }
+}
+const redFlag = () => S.general.includes('g_atemnot') || S.regions.includes('r_brust') || S.strength >= 9;
+
+/* ---------- Körper-Grafik ---------- */
+const FIG = [
+ ['r_kopf','e',100,38,24,28],
+ ['NECK','r',89,64,22,20,6],
+ ['r_schulter_A','e',62,98,17,14],['r_schulter_B','e',138,98,17,14],
+ ['T1','r',73,86,54,50,12],['T2','r',76,138,48,34,6],['T3','r',76,174,48,30,6],['T4','r',74,206,52,26,10],
+ ['r_arm_A','r',42,114,18,94,9],['r_arm_B','r',140,114,18,94,9],
+ ['r_hand_A','e',51,222,10,13],['r_hand_B','e',149,222,10,13],
+ ['r_bein_A','r',76,234,22,76,10],['r_bein_B','r',102,234,22,76,10],
+ ['r_knie_A','e',87,322,12,11],['r_knie_B','e',113,322,12,11],
+ ['r_bein_A','r',77,334,20,52,9],['r_bein_B','r',103,334,20,52,9],
+ ['r_fuss_A','e',85,397,14,8],['r_fuss_B','e',115,397,14,8]
+];
+const MAP = {
+ front:{NECK:'r_hals',T1:'r_brust',T2:'r_oberbauch',T3:'r_unterbauch',T4:'r_becken',A:'r',B:'l'},
+ back:{NECK:'r_nacken',T1:'r_ruecken_oben',T2:'r_ruecken_unten',T3:'r_ruecken_unten',T4:'r_gesaess',A:'l',B:'r'}
+};
+function regionId(raw, side){
+ const m = MAP[side];
+ if (m[raw]) return m[raw];
+ return raw.replace(/_A$/, '_' + m.A).replace(/_B$/, '_' + m.B);
+}
+function figure(side, interactive, cls){
+ const parts = FIG.map(f => {
+  const id = regionId(f[0], side), on = S.regions.includes(id) ? ' on' : '';
+  const a = interactive ? ` data-region="${id}" tabindex="0" role="button" aria-pressed="${!!on}" aria-label="${esc(de(id))}"` : '';
+  const t = interactive ? `<title>${esc(de(id))}</title>` : '';
+  return f[1] === 'e'
+   ? `<ellipse class="rg${on}" cx="${f[2]}" cy="${f[3]}" rx="${f[4]}" ry="${f[5]}"${a}>${t}</ellipse>`
+   : `<rect class="rg${on}" x="${f[2]}" y="${f[3]}" width="${f[4]}" height="${f[5]}" rx="${f[6]}"${a}>${t}</rect>`;
+ }).join('');
+ const lbl = interactive ? (side === 'front'
+   ? '<text class="figlbl" x="14" y="300">rechts</text><text class="figlbl" x="186" y="300" text-anchor="end">links</text>'
+   : '<text class="figlbl" x="14" y="300">links</text><text class="figlbl" x="186" y="300" text-anchor="end">rechts</text>') : '';
+ return `<svg class="${cls||''}" viewBox="0 0 200 412" aria-label="Körper ${side === 'front' ? 'von vorne' : 'von hinten'}">${parts}${lbl}</svg>`;
+}
+
+/* ---------- Bausteine ---------- */
+const chips = (list, key) => `<div class="chips">${list.map(id => `<button class="chip" data-toggle="${key}" data-id="${id}" aria-pressed="${S[key].includes(id)}">${esc(de(id))}</button>`).join('')}</div>`;
+const radios = (list, key) => `<div class="chips">${list.map(id => `<button class="chip" data-pick="${key}" data-id="${id}" aria-pressed="${S[key] === id}">${esc(de(id))}</button>`).join('')}</div>`;
+const field = (key, label, ph, area) => `<label class="f" for="in_${key}">${label}</label>` + (area
+ ? `<textarea id="in_${key}" data-bind="${key}" placeholder="${esc(ph)}">${esc(S[key])}</textarea>`
+ : `<input type="text" id="in_${key}" data-bind="${key}" value="${esc(S[key])}" placeholder="${esc(ph)}">`);
+const flagBox = () => redFlag() ? `<div class="flag" role="alert"><a class="sos" href="tel:112">☎ 112</a><p><b>Wenn es gerade sehr schlimm ist, warte nicht auf den Termin.</b> Bei starken Schmerzen in der Brust, schwerer Atemnot oder ganz plötzlichen, sehr starken Beschwerden sofort die 112 anrufen.</p></div>` : '';
+const STRENGTH = ['', 'kaum spürbar','kaum spürbar','leicht','leicht','mittel','mittel','stark','stark','sehr stark','unerträglich'];
+const scaleColor = n => `hsl(${Math.round(140 - (n - 1) * 15.5)} 70% 52%)`;
+
+/* ---------- Ansichten ---------- */
+const V = {};
+V.home = () => {
+ const n = STEPS.slice(0, 7).filter(s => done(s.id)).length;
+ return `
+ <div class="intro">
+  <div>
+   <h1>Gut vorbereitet zum Arzt</h1>
+   <p class="mut">Beantworte ein paar einfache Fragen. Daraus wird ein übersichtlicher Zettel für die Praxis, auf Wunsch zweisprachig. Du kannst jeden Schritt überspringen.</p>
+   <div class="row" style="margin-top:14px">
+    <button class="btn pri" style="--acc:var(--c4)" data-go="${n ? (STEPS.find(s => !done(s.id))?.id || 'paper') : 'body'}">${n ? 'Weitermachen' : 'Los geht’s'} →</button>
+    ${n ? '<button class="btn ghost" data-go="paper">Zettel ansehen</button>' : ''}
+   </div>
+  </div>
+  <div class="notice" role="note">
+   <div class="ic">112</div>
+   <div>
+    <p class="big">Diese App stellt keine Diagnose und ersetzt keine ärztliche Beratung.</p>
+    <p>Im Notfall sofort <a href="tel:112"><b>112</b></a> anrufen. Ärztlicher Bereitschaftsdienst nachts und am Wochenende: <a href="tel:116117"><b>116 117</b></a>.</p>
+    <p class="mut small" style="margin:0">Deine Angaben bleiben nur auf diesem Gerät. Nichts wird verschickt.</p>
+   </div>
+  </div>
+ </div>
+ <div class="bento">
+  ${STEPS.map((s, i) => `<button class="tile${s.id === 'paper' ? ' wide' : ''}" style="--acc:var(${s.c})" data-go="${s.id}">
+   <div class="ico">${ICO[s.i]}</div>
+   ${s.id === 'paper'
+    ? `<div class="grow"><div class="t">Mein Zettel</div><div class="d">${n} von 7 Schritten ausgefüllt · Sprache wählen und drucken</div><div class="bar"><i style="width:${n / 7 * 100}%"></i></div></div><span class="t" aria-hidden="true">→</span>`
+    : `<div class="n">SCHRITT ${i + 1}</div><div class="t">${s.t}</div><div class="d">${s.d}</div><div class="st${done(s.id) ? ' ok' : ''}">${done(s.id) ? '✓ ausgefüllt' : 'offen'}</div>`}
+  </button>`).join('')}
+ </div>
+ <div class="row" style="margin-top:22px;justify-content:space-between">
+  <p class="mut small" style="margin:0;max-width:52ch">Tipp: Fülle die Fragen am besten in Ruhe am Tag vor dem Termin aus und nimm deine Medikamente oder den Medikamentenplan mit.</p>
+  <button class="btn ghost danger" data-act="wipe" id="wipeBtn">Alle Angaben löschen</button>
+ </div>`;
+};
+V.body = () => `
+ <div class="bodywrap">
+  <div class="figbox">
+   <div class="seg" role="group" aria-label="Ansicht"><button data-side="front" aria-pressed="${figSide === 'front'}">Vorne</button><button data-side="back" aria-pressed="${figSide === 'back'}">Hinten</button></div>
+   ${figure(figSide, true)}
+   <p class="mut small" style="margin:6px 0 0;text-align:center">Tippe auf die Stellen, die wehtun.</p>
+  </div>
+  <div>
+   <h3 style="margin-top:0">Ausgewählt</h3>
+   ${S.regions.length ? `<div class="chips">${S.regions.map(id => `<button class="chip x" data-toggle="regions" data-id="${id}" aria-label="${esc(de(id))} entfernen">${esc(de(id))}</button>`).join('')}</div>` : '<p class="mut" style="margin:0">Noch keine Stelle gewählt.</p>'}
+   <h3>Was fehlt dir sonst?</h3>
+   ${chips(ids('g_'), 'general')}
+   ${field('words', 'Beschreibe es mit eigenen Worten (freiwillig)', 'z. B. Seit dem Umzug habe ich Rückenschmerzen, vor allem beim Bücken.', true)}
+  </div>
+ </div>
+ <details><summary>Wann ist es ein Notfall?</summary><p class="small" style="margin-top:0">Rufe sofort die <a href="tel:112"><b>112</b></a> an, zum Beispiel bei:</p><ul class="small"><li>starken Schmerzen oder Druck in der Brust</li><li>schwerer Atemnot</li><li>plötzlicher Lähmung, hängendem Mundwinkel oder Sprachstörung</li><li>Bewusstlosigkeit oder Krampfanfall</li><li>starker Blutung</li><li>plötzlichen, extrem starken Kopfschmerzen</li></ul></details>`;
+V.time = () => `
+ <h3 style="margin-top:4px">Seit wann hast du die Beschwerden?</h3>
+ ${radios(ids('o_'), 'onset')}
+ <label class="f" for="in_onsetDate">Oder genaues Datum (freiwillig)</label>
+ <input type="date" id="in_onsetDate" data-bind="onsetDate" value="${esc(S.onsetDate)}" style="max-width:240px">
+ <h3>Wie hat es angefangen?</h3>
+ ${radios(ids('s_'), 'start')}
+ <h3>Wie ist es seitdem?</h3>
+ ${radios(ids('c_'), 'course')}`;
+V.scale = () => `
+ <div class="card">
+  <div class="bignum"><b>${S.strength || '–'}</b><span>${S.strength ? STRENGTH[S.strength] : 'Tippe eine Zahl an'}</span></div>
+  <div class="scale" role="group" aria-label="Stärke von 1 bis 10">${Array.from({length:10}, (_, i) => { const n = i + 1, on = S.strength && n <= S.strength; return `<button data-strength="${n}" class="${on ? 'on' : ''}${S.strength === n ? ' cur' : ''}" style="${on ? `background:${scaleColor(n)}` : ''}" aria-pressed="${S.strength === n}" aria-label="${n}, ${STRENGTH[n]}">${n}</button>`; }).join('')}</div>
+  <div class="scalelbl"><span>1 = kaum spürbar</span><span>10 = unerträglich</span></div>
+ </div>
+ <h3>Wie fühlt es sich an?</h3>
+ ${chips(ids('f_'), 'feel')}`;
+V.factors = () => `
+ <h3 style="margin-top:4px">Besser wird es durch …</h3>
+ ${chips(ids('x_'), 'better')}
+ ${field('betterText', 'Sonst noch etwas, das hilft?', 'z. B. Wärmflasche, Tee')}
+ <h3>Schlechter wird es durch …</h3>
+ ${chips(ids('x_'), 'worse')}
+ ${field('worseText', 'Sonst noch etwas, das es schlimmer macht?', 'z. B. Bücken, Kaffee')}`;
+V.meds = () => `
+ <label class="check"><input type="checkbox" data-check="noMeds" ${S.noMeds ? 'checked' : ''}> Ich nehme keine Medikamente.</label>
+ ${S.noMeds ? '' : `
+ <div class="card">
+  <label class="f" for="medName" style="margin-top:0">Name des Medikaments</label>
+  <input type="text" id="medName" placeholder="z. B. Ibuprofen, Pille, Asthma-Spray">
+  <label class="f" for="medDose">Menge (freiwillig)</label>
+  <input type="text" id="medDose" placeholder="z. B. 400 mg, 1 Tablette, 2 Hübe">
+  <label class="f">Wann?</label>
+  <div class="chips">${ids('t_').map(id => `<button class="chip" data-time="${id}" aria-pressed="${draftTimes.includes(id)}">${esc(de(id))}</button>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" data-act="addMed">+ Hinzufügen</button></div>
+ </div>
+ <div class="list">${S.meds.map((m, i) => `<div class="item"><div class="grow"><b>${esc(m.n)}</b>${m.dose || m.times.length ? `<small>${esc([m.dose, m.times.map(de).join(', ')].filter(Boolean).join(' · '))}</small>` : ''}</div><button class="del" data-del="meds" data-i="${i}" aria-label="${esc(m.n)} löschen">×</button></div>`).join('')}</div>
+ <p class="mut small">Denk auch an Pille, Sprays, Tropfen, Salben und Nahrungsergänzung. Am einfachsten: Packungen oder Medikamentenplan mitnehmen.</p>`}`;
+V.allergy = () => `
+ <label class="check"><input type="checkbox" data-check="noAllergy" ${S.noAllergy ? 'checked' : ''}> Ich habe keine bekannten Allergien.</label>
+ ${S.noAllergy ? '' : `<h3>Was verträgst du nicht?</h3>${chips(ids('a_'), 'allergies')}
+ ${field('allergyText', 'Weitere Allergien und was dann passiert (freiwillig)', 'z. B. Erdbeeren: Ausschlag und Juckreiz', true)}`}`;
+V.questions = () => `
+ <h3 style="margin-top:4px">Vorschläge zum Antippen</h3>
+ <div class="chips">${ids('q_').map(id => `<button class="chip" data-q="${id}" aria-pressed="${S.questions.some(q => q.k === id)}">${esc(de(id))}</button>`).join('')}</div>
+ <label class="f" for="qText">Eigene Frage</label>
+ <div class="row" style="flex-wrap:nowrap"><input type="text" id="qText" placeholder="z. B. Kann ich weiter Kaffee trinken?"><button class="btn pri" data-act="addQ" aria-label="Frage hinzufügen">+</button></div>
+ <h3>Meine Fragen (${S.questions.length})</h3>
+ ${S.questions.length ? `<div class="list">${S.questions.map((q, i) => `<div class="item"><b class="mono" style="color:var(--acc)">${i + 1}</b><div class="grow">${esc(q.k ? de(q.k) : q.t)}</div><button class="del" data-del="questions" data-i="${i}" aria-label="Frage löschen">×</button></div>`).join('')}</div>` : '<p class="mut">Noch keine Fragen. Tipp: Die wichtigste Frage zuerst.</p>'}`;
+V.paper = () => `
+ <div class="card" style="margin-top:4px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0 14px">
+   <div>${field('name', 'Name (freiwillig)', 'Vor- und Nachname')}</div>
+   <div><label class="f" for="in_born">Geburtsdatum (freiwillig)</label><input type="date" id="in_born" data-bind="born" value="${esc(S.born)}"></div>
+   <div><label class="f" for="in_date">Termin am</label><input type="date" id="in_date" data-bind="date" value="${esc(S.date)}"></div>
+   <div>${field('doc', 'Praxis (freiwillig)', 'z. B. Hausarztpraxis Dr. Muster')}</div>
+  </div>
+  <label class="f">Sprache des Zettels</label>
+  <div class="langs">${LANGS.map(l => `<button class="chip" data-lang="${l[0]}" aria-pressed="${S.lang === l[0]}">${l[1]}</button>`).join('')}</div>
+  <div class="row" style="margin-top:16px"><button class="btn pri" data-act="print">⎙ Zettel drucken</button><span class="mut small" id="printHint"></span></div>
+ </div>
+ <div class="paperwrap"><div class="paper" id="paperView">${paperHTML()}</div></div>
+ <p class="mut small">Ohne Drucker: Zeig den Zettel einfach am Handy in der Praxis.</p>`;
+
+/* ---------- Der Zettel ---------- */
+function paperHTML(){
+ const L = S.lang;
+ const tx = id => { if (L === 'none' || !D[id]) return ''; const t = D[id][L]; return ` <span class="tr">/</span> <bdi class="tr${L === 'ar' ? ' ar' : ''}"${L === 'ar' ? ' dir="rtl"' : ''}>${esc(t)}</bdi>`; };
+ const bi = id => `${esc(de(id))}${tx(id)}`;
+ const head = id => `<h4>${bi(id)}</h4>`;
+ const none = `<span class="tr">${bi('l_none')}</span>`;
+ const free = t => t && t.trim() ? `<div class="free">„${esc(t.trim())}“</div>` : '';
+ const sec = (id, body) => `<section>${head(id)}${body}</section>`;
+ const fmt = d => { if (!d) return ''; const [y, m, dd] = d.split('-'); return `${dd}.${m}.${y}`; };
+ const meta = ['name','born','date','doc'].map(k => `<div><small>${bi('l_' + k)}:</small> ${esc(k === 'born' || k === 'date' ? fmt(S[k]) : S[k])}</div>`).join('');
+ const regs = S.regions.length ? `<ul>${S.regions.map(id => `<li>${bi(id)}</li>`).join('')}</ul>` : '';
+ const gen = S.general.length ? `<div style="margin-top:6px"><b>${bi('l_general')}:</b><ul>${S.general.map(id => `<li>${bi(id)}</li>`).join('')}</ul></div>` : '';
+ const complaints = (S.regions.length || S.general.length || S.words.trim())
+  ? `<div class="two"><div class="minis mini">${figure('front', false)}${figure('back', false)}</div><div>${regs ? `<b>${bi('l_where')}</b>${regs}` : ''}${gen}${S.words.trim() ? `<div style="margin-top:6px"><b>${bi('l_words')}:</b>${free(S.words)}</div>` : ''}</div></div>`
+  : none;
+ const since = [S.onset && bi(S.onset), S.onsetDate && fmt(S.onsetDate), S.start && bi(S.start), S.course && bi(S.course)].filter(Boolean);
+ const strength = S.strength ? `<span class="boxes">${Array.from({length:10}, (_, i) => `<i class="${i < S.strength ? 'f' : ''}"></i>`).join('')}</span><b style="font-size:17px">${S.strength} / 10</b>` : none;
+ const list = arr => `<ul>${arr.map(id => `<li>${bi(id)}</li>`).join('')}</ul>`;
+ const meds = S.noMeds ? bi('l_nomeds') : S.meds.length ? `<ul>${S.meds.map(m => `<li><b>${esc(m.n)}</b>${m.dose ? ` – ${esc(m.dose)}` : ''}${m.times.length ? ` – ${m.times.map(bi).join(', ')}` : ''}</li>`).join('')}</ul>` : none;
+ const all = S.noAllergy ? bi('l_noall') : (S.allergies.length || S.allergyText.trim()) ? `${S.allergies.length ? list(S.allergies) : ''}${free(S.allergyText)}` : none;
+ const qs = S.questions.length ? `<ol style="margin:0;padding-left:20px">${S.questions.map(q => `<li>${q.k ? bi(q.k) : `<span class="free">${esc(q.t)}</span>`}</li>`).join('')}</ol>` : none;
+ return `<h1>${bi('l_title')}</h1>
+ <div class="meta">${meta}</div>
+ ${sec('l_complaints', complaints)}
+ ${sec('l_since', since.length ? since.join(' · ') : none)}
+ ${sec('l_strength', strength + (S.feel.length ? `<div style="margin-top:6px"><b>${bi('l_feel')}:</b> ${S.feel.map(bi).join(', ')}</div>` : ''))}
+ ${(S.better.length || S.betterText.trim()) ? sec('l_better', (S.better.length ? S.better.map(bi).join(', ') : '') + free(S.betterText)) : ''}
+ ${(S.worse.length || S.worseText.trim()) ? sec('l_worse', (S.worse.length ? S.worse.map(bi).join(', ') : '') + free(S.worseText)) : ''}
+ ${sec('l_meds', meds)}
+ ${sec('l_allergies', all)}
+ ${sec('l_questions', qs)}
+ <div class="foot">${bi('l_foot')}</div>`;
+}
+
+/* ---------- Rendern ---------- */
+function render(focusTop){
+ const app = $('#app'), nav = $('#nav'), v = S.view;
+ if (v === 'home') {
+  app.innerHTML = V.home(); nav.hidden = true;
+ } else {
+  const i = STEPS.findIndex(s => s.id === v), st = STEPS[i];
+  app.style.setProperty('--acc', `var(${st.c})`);
+  nav.style.setProperty('--acc', `var(${st.c})`);
+  app.innerHTML = `<div class="layout">
+   <nav class="side" aria-label="Schritte">${STEPS.map((s, k) => `<button data-go="${s.id}" class="${s.id === v ? 'cur' : ''}${done(s.id) ? ' done' : ''}" style="--a:var(${s.c})"><i>${done(s.id) ? '✓' : (s.id === 'paper' ? '≡' : k + 1)}</i>${s.t}</button>`).join('')}
+    <button data-act="home" style="margin-top:8px"><i style="--a:var(--mut)">←</i>Startseite</button></nav>
+   <div>
+    <div class="stepdots">${STEPS.map((s, k) => `<button data-go="${s.id}" class="${s.id === v ? 'cur' : ''}${done(s.id) ? ' done' : ''}" aria-label="${s.t}">${s.id === 'paper' ? '≡' : (done(s.id) && s.id !== v ? '✓' : k + 1)}</button>`).join('')}</div>
+    <div class="kicker">${st.id === 'paper' ? 'FERTIG' : `SCHRITT ${i + 1} VON 7`}</div>
+    <h2>${st.id === 'paper' ? 'Dein Zettel für die Praxis' : st.t}</h2>
+    <p class="lead">${{body:'Tippe auf die Körper-Grafik und wähle aus, was dir fehlt.',time:'Ungefähr reicht völlig.',scale:'Wie stark sind die Beschwerden meistens?',factors:'Hast du etwas bemerkt, das hilft oder es schlimmer macht?',meds:'Auch Mittel ohne Rezept zählen.',allergy:'Wichtig, damit du nichts Falsches verschrieben bekommst.',questions:'Im Termin vergisst man schnell, was man fragen wollte.',paper:'Prüfe alles, wähle die Sprache und drucke den Zettel aus.'}[st.id]}</p>
+    ${st.id === 'body' || st.id === 'scale' ? flagBox() : ''}
+    <div id="stepBody">${V[v]()}</div>
+    <div class="navd" id="navDesk"></div>
+   </div></div>`;
+  const prev = i > 0 ? STEPS[i - 1].id : 'home';
+  const next = i < STEPS.length - 1 ? STEPS[i + 1].id : null;
+  const navHTML = `<div class="wrap"><button class="btn" data-go="${prev}">← ${prev === 'home' ? 'Start' : 'Zurück'}</button>${next ? `<button class="btn pri" data-go="${next}">${next === 'paper' ? 'Zum Zettel' : 'Weiter'} →</button>` : '<button class="btn pri" data-act="print">⎙ Drucken</button>'}</div>`;
+  if (matchMedia('(min-width:900px)').matches) { $('#navDesk').innerHTML = navHTML; nav.hidden = true; }
+  else { nav.innerHTML = navHTML; nav.hidden = false; }
+  if (v === 'paper' && window.self !== window.top) { const h = $('#printHint'); if (h) h.textContent = 'In dieser Vorschau ist Drucken gesperrt. Auf arzt.kompassapps.de klappt es.'; }
+ }
+ const pa = $('#printArea'); pa.innerHTML = `<div class="paper">${paperHTML()}</div>`;
+ if (focusTop) window.scrollTo({top:0});
+}
+function refreshPaper(){ const p = $('#paperView'); if (p) p.innerHTML = paperHTML(); $('#printArea').innerHTML = `<div class="paper">${paperHTML()}</div>`; }
+function go(v){ S.view = v; save(); render(true); }
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+function keepScroll(fn){ const y = window.scrollY; fn(); window.scrollTo({top:y}); }
+
+/* ---------- Bedienung ---------- */
+let wipeArmed = false;
+document.addEventListener('click', e => {
+ const b = e.target.closest('button,[data-region]'); if (!b) return;
+ const d = b.dataset;
+ if (d.go) return go(d.go);
+ if (d.region) { toggle('regions', d.region); return keepScroll(() => render()); }
+ if (d.side) { figSide = d.side; return keepScroll(() => render()); }
+ if (d.toggle) { toggle(d.toggle, d.id); save(); return keepScroll(() => render()); }
+ if (d.pick) { S[d.pick] = S[d.pick] === d.id ? '' : d.id; save(); return keepScroll(() => render()); }
+ if (d.strength) { const n = +d.strength; S.strength = S.strength === n ? 0 : n; save(); return keepScroll(() => render()); }
+ if (d.time) { draftTimes = draftTimes.includes(d.time) ? draftTimes.filter(x => x !== d.time) : [...draftTimes, d.time]; b.setAttribute('aria-pressed', draftTimes.includes(d.time)); return; }
+ if (d.q) { const k = S.questions.findIndex(q => q.k === d.q); if (k >= 0) S.questions.splice(k, 1); else S.questions.push({k:d.q}); save(); return keepScroll(() => render()); }
+ if (d.del) { S[d.del].splice(+d.i, 1); save(); return keepScroll(() => render()); }
+ if (d.lang) { S.lang = d.lang; save(); return keepScroll(() => render()); }
+ if (d.themeSet) return setTheme(d.themeSet);
+ const act = d.act;
+ if (act === 'home') return go('home');
+ if (act === 'addMed') return addMed();
+ if (act === 'addQ') return addQ();
+ if (act === 'print') { if (S.view !== 'paper') go('paper'); try { window.print(); } catch(err) {} return; }
+ if (act === 'wipe') {
+  if (!wipeArmed) { wipeArmed = true; b.textContent = 'Wirklich alles löschen? Noch einmal tippen'; setTimeout(() => { wipeArmed = false; const w = $('#wipeBtn'); if (w) w.textContent = 'Alle Angaben löschen'; }, 4000); return; }
+  wipeArmed = false; S = fresh(); draftTimes = []; try { localStorage.removeItem(KEY); } catch(err) {} render(true); toast('Alle Angaben gelöscht');
+ }
+});
+document.addEventListener('keydown', e => {
+ const r = e.target.closest && e.target.closest('[data-region]');
+ if (r && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggle('regions', r.dataset.region); render(); const n = document.querySelector(`[data-region="${r.dataset.region}"]`); if (n) n.focus(); }
+ if (e.key === 'Enter' && e.target.id === 'qText') addQ();
+ if (e.key === 'Enter' && (e.target.id === 'medName' || e.target.id === 'medDose')) addMed();
+});
+document.addEventListener('input', e => {
+ const k = e.target.dataset && e.target.dataset.bind; if (!k) return;
+ S[k] = e.target.value; save(); refreshPaper();
+});
+document.addEventListener('change', e => {
+ const k = e.target.dataset && e.target.dataset.check; if (!k) return;
+ S[k] = e.target.checked; save(); keepScroll(() => render());
+});
+function toggle(key, id){ const a = S[key], k = a.indexOf(id); if (k >= 0) a.splice(k, 1); else a.push(id); save(); }
+function addMed(){
+ const n = $('#medName'), dz = $('#medDose'); if (!n || !n.value.trim()) { if (n) n.focus(); return; }
+ S.meds.push({n:n.value.trim(), dose:dz.value.trim(), times:draftTimes.slice()}); draftTimes = []; save(); render(); toast('Medikament hinzugefügt'); const m = $('#medName'); if (m) m.focus();
+}
+function addQ(){
+ const q = $('#qText'); if (!q || !q.value.trim()) return;
+ S.questions.push({t:q.value.trim()}); save(); render(); const n = $('#qText'); if (n) n.focus();
+}
+
+/* ---------- Hell / Dunkel ---------- */
+function setTheme(t){
+ try { localStorage.setItem('arzt-theme', t); } catch(e) {}
+ if (t === 'auto') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+ document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeSet === t));
+}
+let th = 'dark'; try { th = localStorage.getItem('arzt-theme') || 'dark'; } catch(e) {}
+setTheme(th);
+matchMedia('(min-width:900px)').addEventListener('change', () => render());
+window.addEventListener('beforeprint', refreshPaper);
+
+/* ---------- Installierbare Web-App (nur auf arzt.kompassapps.de) ---------- */
+if (/kompassapps\.de$/.test(location.hostname)) {
+ const add = (rel, href) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); };
+ add('manifest', 'manifest.json'); add('apple-touch-icon', 'icons/icon-192.png'); add('icon', 'icons/icon-192.png');
+ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+render();
+}
+</script>
+</body>
+</html>
